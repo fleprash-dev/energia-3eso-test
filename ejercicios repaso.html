@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Repaso de Energía – 3º ESO</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: #f5f7fb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 30px 10px;
+    }
+
+    .quiz-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 900px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 24px 28px 30px;
+    }
+
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .quiz-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1f2933;
+    }
+
+    .progress-bar-wrapper {
+      flex: 1;
+      margin: 0 40px;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      transition: width 0.3s ease;
+    }
+
+    .score-pill {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .pill.ok {
+      color: #16a34a;
+      background: #dcfce7;
+      border-color: #bbf7d0;
+    }
+
+    .pill.bad {
+      color: #dc2626;
+      background: #fee2e2;
+      border-color: #fecaca;
+    }
+
+    .question-number {
+      font-size: 14px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-size: 18px;
+      line-height: 1.4;
+      color: #111827;
+      margin-bottom: 18px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .option {
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      background: #f9fafb;
+      transition: all 0.2s ease;
+      font-size: 15px;
+    }
+
+    .option:hover {
+      border-color: #cbd5f5;
+      background: #eef2ff;
+    }
+
+    .option.disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .option.correct {
+      border-color: #22c55e;
+      background: #dcfce7;
+    }
+
+    .option.incorrect {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .option-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      color: #4b5563;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .feedback {
+      min-height: 32px;
+      font-size: 14px;
+      color: #374151;
+      margin-bottom: 14px;
+    }
+
+    .feedback.correct {
+      color: #15803d;
+    }
+
+    .feedback.incorrect {
+      color: #b91c1c;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #6b7280;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hint-text {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #4b5563;
+      display: none;
+    }
+
+    .hint.open .hint-text {
+      display: block;
+    }
+
+    .results {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 640px) {
+      .quiz-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .progress-bar-wrapper {
+        margin: 0;
+        width: 100%;
+      }
+      .controls {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .controls .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="quiz-container">
+  <div class="quiz-header">
+    <div class="quiz-title">Repaso de Energía: Cinética, Potencial y Fuentes (3º ESO)</div>
+    <div class="progress-bar-wrapper">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="score-pill">
+      <span class="pill bad">✗ <span id="wrongCount">0</span></span>
+      <span class="pill ok">✓ <span id="correctCount">0</span></span>
+    </div>
+  </div>
+
+  <div id="quizBody">
+    <div class="question-number" id="questionNumber"></div>
+    <div class="question-text" id="questionText"></div>
+
+    <div class="options" id="optionsContainer"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="hint" id="hintToggle">
+      Mostrar pista ▼
+      <div class="hint-text" id="hintText"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-secondary" id="restartBtn" style="display:none;">
+        Volver a empezar
+      </button>
+      <button class="btn btn-primary" id="nextBtn" disabled>
+        Siguiente
+      </button>
+    </div>
+
+    <div class="results" id="resultsBox" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+  // g = 10 m/s² para que las cuentas sean sencillas
+  const questions = [
+    {
+      question: "Calcula la energía cinética (Ec) de un coche de 1000 kg que circula a una velocidad de 20 m/s.",
+      options: ["400.000 J", "20.000 J", "200.000 J", "100.000 J"],
+      correct: 2,
+      hint: "Recuerda: Ec = 1/2 · m · v².",
+      explanation: "Ec = 1/2 · 1000 · 20² = 1/2 · 1000 · 400 = 200.000 J."
+    },
+    {
+      question: "Un patinador de 50 kg se mueve a 10 m/s. ¿Cuál es su energía cinética?",
+      options: ["500 J", "2.500 J", "5.000 J", "25.000 J"],
+      correct: 1,
+      hint: "Sustituye m = 50 kg y v = 10 m/s en Ec = 1/2 · m · v².",
+      explanation: "Ec = 1/2 · 50 · 10² = 1/2 · 50 · 100 = 2.500 J."
+    },
+    {
+      question: "Si un objeto duplica su velocidad, ¿qué ocurre con su energía cinética?",
+      options: [
+        "Se mantiene igual.",
+        "Se duplica.",
+        "Se triplica.",
+        "Se hace cuatro veces mayor."
+      ],
+      correct: 3,
+      hint: "Fíjate en que Ec depende de v².",
+      explanation: "Ec ∝ v². Si la velocidad se multiplica por 2, Ec se multiplica por 2² = 4."
+    },
+    {
+      question: "Calcula la energía potencial gravitatoria (Ep) de una mochila de 4 kg situada a 5 m de altura (g = 10 m/s²).",
+      options: ["20 J", "40 J", "100 J", "200 J"],
+      correct: 3,
+      hint: "Ep = m · g · h.",
+      explanation: "Ep = 4 · 10 · 5 = 200 J."
+    },
+    {
+      question: "Un libro de 1 kg está en una mesa a 1 m del suelo y otro igual está en una estantería a 3 m. ¿Qué afirmación es correcta?",
+      options: [
+        "Tienen la misma energía potencial.",
+        "El de 1 m tiene más energía potencial.",
+        "El de 3 m tiene más energía potencial.",
+        "Ninguno tiene energía potencial."
+      ],
+      correct: 2,
+      hint: "La altura influye directamente: Ep = m · g · h.",
+      explanation: "Al estar más alto (3 m), el libro tiene mayor Ep que el de 1 m."
+    },
+    {
+      question: "¿Cuál de las siguientes opciones es una fuente de energía renovable?",
+      options: [
+        "Carbón",
+        "Petróleo",
+        "Energía eólica (viento)",
+        "Gas natural"
+      ],
+      correct: 2,
+      hint: "Piensa en si se agota o se regenera de forma natural.",
+      explanation: "El viento es una fuente renovable; los combustibles fósiles (carbón, petróleo, gas) son no renovables."
+    },
+    {
+      question: "En una central hidroeléctrica, la energía que se transforma finalmente en eléctrica procede principalmente de:",
+      options: [
+        "La energía química del agua.",
+        "La energía potencial del agua embalsada.",
+        "La energía nuclear del agua.",
+        "La energía térmica del agua hirviendo."
+      ],
+      correct: 1,
+      hint: "El agua está a cierta altura almacenada en un embalse.",
+      explanation: "La energía potencial gravitatoria del agua en el embalse se convierte en energía mecánica y luego en eléctrica."
+    },
+    {
+      question: "¿Qué tipo de transferencia de calor predomina cuando una cuchara metálica se calienta al dejarla dentro de una olla?",
+      options: [
+        "Conducción",
+        "Convección",
+        "Radiación",
+        "Evaporación"
+      ],
+      correct: 0,
+      hint: "El calor viaja a lo largo del metal por contacto.",
+      explanation: "Es conducción: el calor se transmite partícula a partícula a través del metal."
+    },
+    {
+      question: "Una pelota se deja caer desde cierta altura. Si no hay rozamiento, ¿qué ocurre con la energía mecánica (Ep + Ec)?",
+      options: [
+        "Disminuye constantemente.",
+        "Aumenta constantemente.",
+        "Se conserva (permanece constante).",
+        "A veces aumenta y a veces disminuye de forma aleatoria."
+      ],
+      correct: 2,
+      hint: "Piensa en el principio de conservación de la energía.",
+      explanation: "La energía potencial se transforma en cinética, pero la suma (energía mecánica) se mantiene constante."
+    },
+    {
+      question: "¿Qué forma de energía es la que se libera en una central nuclear para producir electricidad?",
+      options: [
+        "Energía geotérmica",
+        "Energía nuclear (fisión del uranio)",
+        "Energía química del carbón",
+        "Energía luminosa"
+      ],
+      correct: 1,
+      hint: "Se parte del núcleo de ciertos átomos, como el uranio.",
+      explanation: "En una central nuclear se aprovecha la energía nuclear liberada en las reacciones de fisión."
+    },
+    {
+      question: "¿Cuál de las siguientes medidas ayuda MÁS a ahorrar energía en casa?",
+      options: [
+        "Dejar la luz encendida en todas las habitaciones.",
+        "Usar bombillas de bajo consumo o LED.",
+        "Dejar la ventana abierta con la calefacción encendida.",
+        "Poner la nevera a la máxima potencia siempre."
+      ],
+      correct: 1,
+      hint: "Piensa en qué opción reduce el gasto eléctrico.",
+      explanation: "Las bombillas de bajo consumo o LED necesitan menos energía para producir la misma luz."
+    },
+    {
+      question: "¿Cuál de estas frases sobre la energía es correcta?",
+      options: [
+        "La energía se crea y se destruye constantemente.",
+        "La energía solo existe en forma de calor.",
+        "La energía ni se crea ni se destruye, solo se transforma.",
+        "La energía solo aparece cuando hacemos ejercicio."
+      ],
+      correct: 2,
+      hint: "Es el principio de conservación de la energía.",
+      explanation: "La energía no se crea ni se destruye; solo cambia de una forma a otra."
+    }
+  ];
+
+  let currentIndex = 0;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let answered = false;
+
+  const questionNumberEl = document.getElementById("questionNumber");
+  const questionTextEl = document.getElementById("questionText");
+  const optionsContainer = document.getElementById("optionsContainer");
+  const feedbackEl = document.getElementById("feedback");
+  const hintToggle = document.getElementById("hintToggle");
+  const hintText = document.getElementById("hintText");
+  const nextBtn = document.getElementById("nextBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const resultsBox = document.getElementById("resultsBox");
+  const progressBar = document.getElementById("progressBar");
+  const correctCountEl = document.getElementById("correctCount");
+  const wrongCountEl = document.getElementById("wrongCount");
+
+  function loadQuestion() {
+    const q = questions[currentIndex];
+    answered = false;
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    nextBtn.disabled = true;
+    hintText.textContent = q.hint || "";
+    hintToggle.classList.remove("open");
+    resultsBox.style.display = "none";
+
+    const total = questions.length;
+    questionNumberEl.textContent = `Pregunta ${currentIndex + 1} de ${total}`;
+    questionTextEl.textContent = q.question;
+
+    const progressPercent = ((currentIndex) / total) * 100;
+    progressBar.style.width = progressPercent + "%";
+
+    optionsContainer.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+
+    q.options.forEach((opt, index) => {
+      const optionDiv = document.createElement("div");
+      optionDiv.className = "option";
+      optionDiv.dataset.index = index;
+
+      const letterSpan = document.createElement("div");
+      letterSpan.className = "option-letter";
+      letterSpan.textContent = letters[index];
+
+      const textSpan = document.createElement("div");
+      textSpan.textContent = opt;
+
+      optionDiv.appendChild(letterSpan);
+      optionDiv.appendChild(textSpan);
+
+      optionDiv.addEventListener("click", () => handleAnswer(index));
+
+      optionsContainer.appendChild(optionDiv);
+    });
+  }
+
+  function handleAnswer(selectedIndex) {
+    if (answered) return;
+    answered = true;
+
+    const q = questions[currentIndex];
+    const optionDivs = optionsContainer.querySelectorAll(".option");
+
+    optionDivs.forEach((div) => {
+      div.classList.add("disabled");
+    });
+
+    const correctIndex = q.correct;
+    optionDivs[correctIndex].classList.add("correct");
+
+    if (selectedIndex === correctIndex) {
+      feedbackEl.textContent = "¡Correcto! " + (q.explanation || "");
+      feedbackEl.classList.add("correct");
+      correctCount++;
+      correctCountEl.textContent = correctCount;
+    } else {
+      feedbackEl.textContent = "No es correcto. " + (q.explanation || "");
+      feedbackEl.classList.add("incorrect");
+      optionDivs[selectedIndex].classList.add("incorrect");
+      wrongCount++;
+      wrongCountEl.textContent = wrongCount;
+    }
+
+    nextBtn.disabled = false;
+
+    // Si es la última pregunta, el botón cambia de texto
+    if (currentIndex === questions.length - 1) {
+      nextBtn.textContent = "Ver resultado final";
+    } else {
+      nextBtn.textContent = "Siguiente";
+    }
+  }
+
+  nextBtn.addEventListener("click", () => {
+    if (currentIndex < questions.length - 1) {
+      currentIndex++;
+      loadQuestion();
+    } else {
+      showFinalResults();
+    }
+  });
+
+  restartBtn.addEventListener("click", () => {
+    currentIndex = 0;
+    correctCount = 0;
+    wrongCount = 0;
+    correctCountEl.textContent = "0";
+    wrongCountEl.textContent = "0";
+    restartBtn.style.display = "none";
+    loadQuestion();
+  });
+
+  hintToggle.addEventListener("click", () => {
+    hintToggle.classList.toggle("open");
+  });
+
+  function showFinalResults() {
+    const total = questions.length;
+    const percent = Math.round((correctCount / total) * 100);
+
+    resultsBox.style.display = "block";
+    resultsBox.innerHTML =
+      `<strong>Resultado final:</strong><br>
+       Has acertado ${correctCount} de ${total} preguntas (${percent}%).<br>
+       Fallos: ${wrongCount}.`;
+
+    progressBar.style.width = "100%";
+    nextBtn.disabled = true;
+    restartBtn.style.display = "inline-block";
+  }
+
+  // Iniciar
+  loadQuestion();
+</script>
+</body>
+</html>
